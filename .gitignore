@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+.venv/
+
+# Logs
+logs/*
+! logs/.gitkeep
+
+# Generated baseline
+data/baseline.json
