@@ -117,3 +117,87 @@ Objetivos:
 - Preparar a identificação de arquivos adicionados e removidos.
 
 **Observação:** antes de iniciar a implementação, revisar a arquitetura atual e estudar os fundamentos teóricos da verificação de integridade.
+
+## Sessão 04 — Integrity Verification
+
+### Data: 13/12/2026
+
+## Objetivo
+
+Implementar um mecanismo capaz de verificar a integridade dos arquivos monitorados, comparando seus hashes SHA-256 atuais com os hashes originais armazenados na baseline.
+
+### Conceitos estudados
+
+- Comparação de hashes SHA-256.
+
+- Operador de comparação ==.
+
+- Diferença entre atribuição (=) e comparação (==).
+
+- Estruturas condicionais if e else.
+
+- Iteração sobre dicionários utilizando .items().
+
+- Reutilização de funções e separação de responsabilidades.
+
+- Integração entre módulos Python.
+
+## Implementação
+
+Foi criado o arquivo src/integrity_checker.py, responsável por verificar se os arquivos monitorados sofreram alterações.
+
+### Função implementada:
+
+- verify_integrity(baseline): percorre os arquivos da baseline, calcula seus hashes atuais e compara os resultados com os hashes originais.
+
+- A função utiliza calculate_sha256() do módulo hash_engine.py, evitando duplicação de código.
+
+- Também foi realizada a integração com load_baseline(), do módulo baseline.py, para carregar os hashes armazenados em JSON.
+
+## Arquitetura atual
+
+hash_engine.py: responsável pelo cálculo dos hashes SHA-256.
+
+baseline.py: responsável pela geração, salvamento e carregamento da baseline.
+
+integrity_checker.py: responsável pela comparação dos hashes e identificação de alterações.
+
+## Testes realizados
+
+- Arquivos sem alterações: identificados como UNCHANGED.
+
+- Arquivo com conteúdo modificado: identificado como MODIFIED.
+
+- Arquivo restaurado ao conteúdo original: voltou a ser identificado como UNCHANGED.
+
+Todos os três cenários foram executados com sucesso.
+
+## Aprendizados importantes
+
+- O mesmo conteúdo sempre produz o mesmo hash SHA-256.
+
+- A alteração no conteúdo de um arquivo modifica seu hash.
+
+- A baseline funciona como referência para verificar a integridade.
+
+- O integrity_checker não calcula o hash por conta própria: reutiliza o Hash Engine.
+
+- A separação de responsabilidades torna o projeto mais organizado e fácil de manter.
+
+## Limitações identificadas
+
+Atualmente, a verificação ainda não trata arquivos excluídos. Caso um arquivo presente na baseline não seja encontrado, poderá ocorrer um FileNotFoundError.
+
+Essa situação será trabalhada na próxima etapa, junto com a identificação de arquivos adicionados e removidos.
+
+## Próxima etapa
+
+### Etapa 05 — File Monitoring
+
+Expandir o mecanismo para identificar:
+
+- Arquivos modificados.
+
+- Arquivos adicionados.
+
+- Arquivos removidos.
