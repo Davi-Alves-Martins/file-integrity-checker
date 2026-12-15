@@ -201,3 +201,63 @@ Expandir o mecanismo para identificar:
 - Arquivos adicionados.
 
 - Arquivos removidos.
+
+## Sessão 05 — File Monitoring: Descoberta de Arquivos
+
+**Data:** 15/12/2026
+
+### Objetivo
+Iniciar o desenvolvimento do módulo `file_monitor.py`, responsável por identificar os arquivos existentes no diretório monitorado e preparar o projeto para detectar arquivos adicionados, removidos e modificados.
+
+### Conceitos estudados
+
+- `pathlib`: biblioteca para trabalhar com caminhos de arquivos e diretórios.
+- `Path`: representa um caminho no sistema de arquivos.
+- `iterdir()`: percorre os elementos diretamente dentro de um diretório.
+- `rglob("*")`: realiza uma busca recursiva, incluindo os subdiretórios.
+- `is_file()`: verifica se um caminho representa um arquivo.
+- `append()`: adiciona elementos ao final de uma lista.
+- Busca recursiva: permite localizar arquivos em diferentes níveis de uma estrutura de diretórios.
+
+### Implementação
+
+Foi desenvolvida a função `discover_files(directory)`, responsável por localizar arquivos no diretório informado e em seus subdiretórios.
+
+    import pathlib
+
+    def discover_files(directory):
+        directory = pathlib.Path(directory)
+        caminho = []
+
+        for file in directory.rglob("*"):
+            if file.is_file():
+                print("É um arquivo!")
+                caminho.append(file)
+            else:
+                print("É um diretório!")
+
+        return caminho
+
+### Testes realizados
+
+- Busca de arquivos no diretório principal.
+- Busca de arquivos em subdiretórios.
+- Verificação de que a busca recursiva encontra arquivos em diferentes níveis.
+- Confirmação de que somente arquivos são adicionados à lista retornada.
+
+**Resultado:** testes realizados com sucesso.
+
+### Aprendizados
+
+A principal diferença entre `iterdir()` e `rglob("*")` é o alcance da busca. Enquanto `iterdir()` percorre somente os elementos diretamente dentro de um diretório, `rglob("*")` também percorre seus subdiretórios.
+
+Também foi compreendido como utilizar `is_file()` para filtrar os resultados e `append()` para armazenar os caminhos encontrados em uma lista.
+
+### Próxima etapa
+
+Continuar o desenvolvimento do `file_monitor.py`:
+
+1. Padronizar os caminhos retornados por `discover_files()`.
+2. Comparar os caminhos atuais com os caminhos registrados no baseline.
+3. Identificar arquivos adicionados (`ADDED`) e removidos (`DELETED`).
+4. Integrar a comparação de hashes para identificar arquivos modificados (`MODIFIED`) e inalterados (`UNCHANGED`).
