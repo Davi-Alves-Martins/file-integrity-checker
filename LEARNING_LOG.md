@@ -261,3 +261,169 @@ Continuar o desenvolvimento do `file_monitor.py`:
 2. Comparar os caminhos atuais com os caminhos registrados no baseline.
 3. Identificar arquivos adicionados (`ADDED`) e removidos (`DELETED`).
 4. Integrar a comparação de hashes para identificar arquivos modificados (`MODIFIED`) e inalterados (`UNCHANGED`).
+
+# Sessão — 24/12/2026
+## Etapa 05 — File Monitoring
+
+### Objetivo da sessão
+
+Implementar o módulo `file_monitor.py`, responsável por monitorar um diretório e identificar arquivos:
+
+- `UNCHANGED`: arquivos que permanecem íntegros.
+- `MODIFIED`: arquivos cujo conteúdo foi alterado.
+- `ADDED`: arquivos novos que não estavam registrados no baseline.
+- `DELETED`: arquivos registrados no baseline que não foram encontrados no diretório atual.
+
+### 1. Descoberta de arquivos
+
+Trabalhamos com a biblioteca `pathlib` para percorrer diretórios e identificar arquivos.
+
+Foi implementada a função `discover_files(directory)`, que:
+
+- Recebe um diretório como argumento.
+- Converte o caminho em um objeto `Path`.
+- Utiliza busca recursiva para encontrar arquivos e subdiretórios.
+- Filtra somente os arquivos utilizando `is_file()`.
+- Armazena os caminhos encontrados em uma lista.
+- Converte os caminhos para `str`, mantendo compatibilidade com as chaves do baseline em JSON.
+
+### 2. Conjuntos (Sets)
+
+Aprendi a utilizar conjuntos para comparar os caminhos registrados no baseline com os caminhos encontrados atualmente.
+
+Conceitos aplicados:
+
+- `set()`: converte uma coleção em conjunto.
+- Diferença entre conjuntos (`-`): identifica elementos presentes em um conjunto, mas ausentes no outro.
+- Interseção (`&`): identifica elementos presentes nos dois conjuntos.
+
+Implementamos três operações:
+
+- `atual - original`: identifica arquivos adicionados.
+- `original - atual`: identifica arquivos removidos.
+- `original & atual`: identifica arquivos que continuam existindo e precisam ter seus hashes comparados.
+
+### 3. Implementação do monitoramento
+
+Criei a função `monitor_files(baseline)`.
+
+Seu funcionamento:
+
+1. Obtém os caminhos registrados no baseline.
+2. Descobre os arquivos existentes atualmente no diretório `tests`.
+3. Converte os caminhos em conjuntos.
+4. Identifica arquivos adicionados.
+5. Identifica arquivos removidos.
+6. Identifica os arquivos presentes nos dois conjuntos.
+7. Calcula novamente o SHA-256 dos arquivos comuns.
+8. Compara o hash atual com o hash original armazenado no baseline.
+9. Classifica os arquivos como `UNCHANGED` ou `MODIFIED`.
+
+### 4. Comparação de hashes
+
+Reutilizei a função `calculate_sha256()` do módulo `hash_engine.py`.
+
+Para recuperar o hash original, utilizei o acesso ao dicionário pela chave:
+
+    baseline[arquivo]
+
+A comparação foi realizada utilizando o operador `==`.
+
+- Se os hashes forem iguais: `UNCHANGED`.
+- Se os hashes forem diferentes: `MODIFIED`.
+
+Essa implementação reforçou o conceito de reutilização de funções e separação de responsabilidades entre módulos.
+
+### 5. Organização e execução dos módulos
+
+Durante a execução, encontrei o erro:
+
+    ModuleNotFoundError: No module named 'src'
+
+O problema ocorreu porque o arquivo estava sendo executado diretamente, enquanto os imports utilizavam o pacote `src`.
+
+Resolvi utilizando a execução como módulo:
+
+    python3 -m src.file_monitor
+
+Também integrei o carregamento do baseline por meio de `load_baseline()`.
+
+### 6. Testes realizados
+
+Todos os cenários principais foram testados:
+
+**Teste 1 — Arquivo inalterado**
+
+- Executei o monitor sem modificar os arquivos.
+- Resultado esperado: `UNCHANGED`.
+- Teste realizado com sucesso.
+
+**Teste 2 — Arquivo modificado**
+
+- Alterei o conteúdo de um arquivo registrado no baseline.
+- O hash atual ficou diferente do original.
+- Resultado: `MODIFIED`.
+- Teste realizado com sucesso.
+
+**Teste 3 — Arquivo adicionado**
+
+- Criei `terceiro_teste.txt` sem registrá-lo no baseline.
+- O monitor identificou que o arquivo existia atualmente, mas não estava na referência original.
+- Resultado: `ADDED`.
+- Teste realizado com sucesso.
+
+**Teste 4 — Arquivo removido**
+
+- Excluí `segundo_teste.txt`, que estava registrado no baseline.
+- O monitor identificou sua ausência.
+- Resultado: `DELETED`.
+- Teste realizado com sucesso.
+
+### 7. Conceitos consolidados
+
+- Descoberta recursiva de arquivos.
+- Manipulação de caminhos com `pathlib`.
+- Conversão de caminhos para strings.
+- Listas e conjuntos em Python.
+- Diferença e interseção entre conjuntos.
+- Comparação de dados utilizando hashes SHA-256.
+- Acesso a valores de dicionários por suas chaves.
+- Reutilização de funções entre módulos.
+- Execução de módulos com `python -m`.
+- Monitoramento de integridade de arquivos (File Integrity Monitoring).
+
+### 8. Arquitetura atual do projeto
+
+    file-integrity-checker/
+    ├── data/
+    │   └── baseline.json
+    ├── logs/
+    ├── src/
+    │   ├── __init__.py
+    │   ├── hash_engine.py
+    │   ├── baseline.py
+    │   ├── integrity_checker.py
+    │   └── file_monitor.py
+    ├── tests/
+    ├── .gitignore
+    └── LEARNING_LOG.md
+
+### 9. Próxima etapa
+
+Antes de avançar, realizar uma revisão técnica do módulo `file_monitor.py`, avaliando:
+
+- Organização e legibilidade do código.
+- Separação de responsabilidades.
+- Tratamento de erros.
+- Estrutura dos resultados.
+- Possíveis melhorias de segurança e confiabilidade.
+
+Posteriormente, avançar para a etapa de Logging e Alerts.
+
+### Conclusão da sessão
+
+A etapa de File Monitoring teve sua lógica principal implementada e validada por testes.
+
+O projeto agora consegue identificar arquivos adicionados, removidos, modificados e inalterados, ampliando sua capacidade de monitoramento de integridade.
+
+**Status: Etapa 05 — Implementação e testes principais concluídos.**
