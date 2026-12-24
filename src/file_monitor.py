@@ -1,11 +1,12 @@
 import pathlib
+from src.hash_engine import calculate_sha256
+from src.baseline import load_baseline
 
 def discover_files(directory):
     directory = pathlib.Path(directory)
     caminho = []
     for file in directory.rglob("*"):
         if file.is_file():
-            print("É um arquivo!")
             caminho.append(str(file))
         else:
             print("É um diretório!")
@@ -21,15 +22,15 @@ def monitor_files(baseline):
     adicionado = atual - original
     removido = original - atual
     comuns = original & atual
-    print(f"Adicionado: {adicionado}\nRemovido: {removido}")
+    for arquivo in comuns:
+        hash_atual = calculate_sha256(arquivo)
+        if hash_atual == baseline[arquivo]:
+            print("UNCHANGED")
+        else:
+            print("MODIFIED")
+    print(f"ADDED: {adicionado}\nDELETED: {removido}")
 
 
 if __name__ == "__main__":
-    arquivos = discover_files("tests")
-
-    for arquivo in arquivos:
-        print("====================")
-        print(f"Caminho completo: {arquivo}")
-        print(f"Nome: {arquivo}")
-        print(f"Diretório pai: {arquivo}")
-        print("====================")
+    baseline = load_baseline("data/baseline.json")
+    monitor_files(baseline)
